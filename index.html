@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#176c42">
-  <meta name="description" content="NULL_OS v0.94 — a retro desktop mystery by Momin.">
+  <meta name="description" content="NULL_OS v0.94 — a retro desktop mystery by Mangosteen12312.">
   <title>NULL_OS v0.94 — QA Desktop</title>
   <style>
     :root {
@@ -621,7 +621,6 @@
           if (ended) return;
           ended = true;
           if (timer) clearInterval(timer);
-          if (countdown) clearInterval(countdown);
           viruses.forEach(node => node.remove()); viruses.clear();
           overlay.remove();
           terminalRecord.cleanup = null;
@@ -966,7 +965,7 @@
       const restartButton = el("button", "retro-button", "Restart");
       restartButton.type = "button";
       modeRow.append(flagMode, restartButton);
-      let cells, flags, revealed, lost, won, flagging;
+      let cells, flags, revealed, lost, won, flagging, minesPlaced;
       function neighbours(index) {
         const x = index % 8, y = Math.floor(index / 8), result = [];
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
@@ -1005,6 +1004,18 @@
       function reveal(index) {
         const cell = cells[index];
         if (cell.revealed || cell.flagged) return;
+        if (!minesPlaced) {
+          const positions = new Set();
+          while (positions.size < 8) {
+            const position = Math.floor(Math.random() * 64);
+            if (position !== index) positions.add(position);
+          }
+          positions.forEach(position => { cells[position].mine = true; });
+          cells.forEach((current, cellIndex) => {
+            if (!current.mine) current.adjacent = neighbours(cellIndex).filter(n => cells[n].mine).length;
+          });
+          minesPlaced = true;
+        }
         cell.revealed = true;
         if (cell.mine) {
           lost = true; cells.forEach(c => { if (c.mine) c.revealed = true; });
@@ -1031,10 +1042,7 @@
       }
       function restart() {
         cells = Array.from({ length: 64 }, () => ({ mine: false, adjacent: 0, revealed: false, flagged: false }));
-        const positions = new Set();
-        while (positions.size < 8) positions.add(Math.floor(Math.random() * 64));
-        positions.forEach(index => { cells[index].mine = true; });
-        cells.forEach((cell, index) => { if (!cell.mine) cell.adjacent = neighbours(index).filter(n => cells[n].mine).length; });
+        minesPlaced = false;
         flags = 0; revealed = 0; lost = false; won = false; paint();
       }
       flagMode.addEventListener("click", () => {
@@ -1065,7 +1073,7 @@
       const output = el("div", "terminal-output");
       output.setAttribute("aria-live", "polite");
       const form = el("form", "terminal-form");
-      const prompt = el("span", "", "QA@NULL_OS&gt;");
+      const prompt = el("span", "", "QA@NULL_OS>");
       const input = el("input"); input.autocomplete = "off"; input.spellcheck = false; input.setAttribute("aria-label", "Terminal command");
       form.append(prompt, input); shell.append(output, form); container.append(shell);
       const restart = el("button", "retro-button", "Restart Firewall");
@@ -1162,7 +1170,7 @@
       const button = el("button", "retro-button", "New Game+");
       button.type = "button";
       button.addEventListener("click", OS.resetSave);
-      page.append(button, el("p", "creator-credit", "Created by Momin · mominy2011@gmail.com"));
+      page.append(button, el("p", "creator-credit", "Created by Mangosteen12312 · mangosteen12312@gmail.com"));
       container.append(page);
     }));
 
